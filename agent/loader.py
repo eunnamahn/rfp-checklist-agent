@@ -18,6 +18,10 @@ class EmptyDocumentError(ValueError):
     pass
 
 
+def _clean(text: str) -> str:
+    return text.encode("utf-8", "ignore").decode("utf-8")
+
+
 def load_document(path: str | Path) -> Document:
     path = Path(path)
     ext = path.suffix.lower()
@@ -31,6 +35,8 @@ def load_document(path: str | Path) -> Document:
         pages = _split_pages(path.read_text(encoding="utf-8"))
     else:
         raise ValueError(f"지원하지 않는 형식: {ext}")
+    # HWP 레코드를 UTF-16으로 풀면 짝 없는 서로게이트 문자가 섞일 수 있다. API로 보낼 때 UTF-8 인코딩이 깨지므로 지운다.
+    pages = [Page(p.number, _clean(p.text)) for p in pages]
     pages = [p for p in pages if p.text.strip()]
     if not pages:
         raise EmptyDocumentError(f"텍스트를 읽지 못함: {path.name}")

@@ -115,14 +115,23 @@ def main() -> None:
         if not path.exists():
             print(f"건너뜀(파일 없음): {name}")
             continue
-        doc = load_document(path)
-        t0 = time.time()
-        checklist, trace = run_agent(doc, llm, max_steps=args.max_steps)
+        out_file = out_dir / (re.sub(r"[^\w가-힣]+", "_", name)[:60] + ".json")
+        if out_file.exists():  # 이미 끝낸 문서는 다시 돌리지 않는다(비용 절약)
+            rows.append(json.loads(out_file.read_text(encoding="utf-8"))["score"])
+            print(f"이미 있음, 건너뜀: {name[:40]}")
+            continue
+        try:
+            doc = load_document(path)
+            t0 = time.time()
+            checklist, trace = run_agent(doc, llm, max_steps=args.max_steps)
+        except Exception as e:  # 한 문서 실패로 전체가 멈추지 않게
+            print(f"실패: {name[:40]}: {type(e).__name__}: {str(e)[:200]}")
+            continue
         cl = checklist.to_dict()
         s = score_document(cl, items)
         s.update(document=name, seconds=round(time.time() - t0, 1), steps=cl["steps"], tool_calls=cl["tool_calls"])
         rows.append(s)
-        (out_dir / (re.sub(r"[^\w가-힣]+", "_", name)[:60] + ".json")).write_text(
+        out_file.write_text(
             json.dumps({"checklist": cl, "score": s}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{name[:40]}: 사실 {s['facts_found']}/{s['facts_total']}, 항목 {s['accepted']}, 거름 {s['rejected']}")
 
