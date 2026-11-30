@@ -30,7 +30,7 @@ def bigrams(text: str) -> list[str]:
 
 
 class DocIndex:
-    def __init__(self, doc: Document, chunk_size: int = 700, overlap: int = 100):
+    def __init__(self, doc: Document, chunk_size: int = 1000, overlap: int = 150):
         self.doc = doc
         self.chunks: list[Chunk] = []
         for page in doc.pages:

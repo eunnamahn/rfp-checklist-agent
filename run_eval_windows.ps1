@@ -1,0 +1,26 @@
+# RFP 체크리스트 에이전트 평가를 내 컴퓨터(Windows)에서 실행한다.
+# API 키는 화면에 보이지 않게 입력받고, 이 창이 닫히면 사라진다(파일이나 채팅에 남기지 않음).
+#
+# 사용법: PowerShell에서 저장소 폴더로 이동한 뒤
+#   powershell -ExecutionPolicy Bypass -File .\run_eval_windows.ps1
+$ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$env:PYTHONUTF8 = "1"
+
+$data = Read-Host "RFP 파일이 있는 폴더 경로 (예: C:\Users\me\Downloads\원본 데이터\files)"
+if (-not (Test-Path $data)) { throw "폴더가 없습니다: $data" }
+
+if (-not (Test-Path ".venv")) { python -m venv .venv }
+& .\.venv\Scripts\python.exe -m pip install -q -r requirements.txt
+
+$sec = Read-Host "Anthropic API 키 (입력해도 화면에 안 보입니다)" -AsSecureString
+$env:ANTHROPIC_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+$env:ANTHROPIC_MODEL = "claude-haiku-5-5"
+
+try {
+  & .\.venv\Scripts\python.exe -m eval.run_eval --data $data --provider anthropic --limit 19
+} finally {
+  Remove-Item Env:\ANTHROPIC_API_KEY
+}
+Write-Host ""
+Write-Host "끝났습니다. eval\results 폴더의 summary.json과 문서별 .json 파일을 채팅에 첨부해 주세요(키는 들어 있지 않습니다)."
