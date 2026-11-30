@@ -107,7 +107,7 @@ class AnthropicChat(LLM):
             else:
                 out.append({"role": m["role"], "content": m["content"]})
         resp = self.client.messages.create(
-            model=self.model, system=system, messages=out, max_tokens=2048, temperature=0,
+            model=self.model, system=system, messages=out, max_tokens=2048,
             tools=[{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]} for t in tools],
         )
         text = "".join(b.text for b in resp.content if b.type == "text")

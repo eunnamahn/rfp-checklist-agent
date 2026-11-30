@@ -13,14 +13,21 @@ if (-not (Test-Path $data)) { throw "폴더가 없습니다: $data" }
 if (-not (Test-Path ".venv")) { python -m venv .venv }
 & .\.venv\Scripts\python.exe -m pip install -q -r requirements.txt
 
-$sec = Read-Host "Anthropic API 키 (입력해도 화면에 안 보입니다)" -AsSecureString
-$env:ANTHROPIC_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+Write-Host ""
+Write-Host "설치가 끝났습니다. 아래 질문에 API 키를 붙여 넣으세요(마우스 오른쪽 클릭 또는 Ctrl+V). 붙여 넣어도 화면에는 아무것도 안 보이는 게 정상입니다."
+do {
+  $sec = Read-Host "Anthropic API 키" -AsSecureString
+  $key = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+  if (-not $key.StartsWith("sk-ant-")) { Write-Host "키가 비어 있거나 sk-ant- 로 시작하지 않습니다. 다시 붙여 넣어 주세요." }
+} until ($key.StartsWith("sk-ant-"))
+$env:ANTHROPIC_API_KEY = $key
+$key = $null
 $env:ANTHROPIC_MODEL = "claude-haiku-5-5"
 
 try {
   & .\.venv\Scripts\python.exe -m eval.run_eval --data $data --provider anthropic --limit 19
 } finally {
-  Remove-Item Env:\ANTHROPIC_API_KEY
+  Remove-Item Env:\ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
 }
 Write-Host ""
 Write-Host "끝났습니다. eval\results 폴더의 summary.json과 문서별 .json 파일을 채팅에 첨부해 주세요(키는 들어 있지 않습니다)."
