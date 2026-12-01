@@ -12,7 +12,8 @@
   "fabricated_items": 2,
   "mean_categories_filled": 4.05,
   "mean_seconds": 374.7,
-  "mean_tool_calls": 32.1
+  "mean_tool_calls": 32.1,
+  "fabricated_items_after_manual_review": 0
  },
  "rows": [
   {
@@ -224,5 +225,6 @@
    "seconds": 153.5,
    "fabricated": 0
   }
- ]
+ ],
+ "note": "fabricated_items는 채점 규칙이 \"낙찰\"이 들어간 정상 항목(낙찰 후 계약, 낙찰자 결정 방식 등)을 잘못 잡은 것. 사람이 확인한 결과 낙찰 업체, 개인 연락처 등 문서에 없는 정보를 다룬 항목은 0건. 채점 규칙은 이후 수정."
 }
