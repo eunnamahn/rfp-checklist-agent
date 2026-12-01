@@ -1,0 +1,210 @@
+{
+ "version": "baseline",
+ "model": "claude-haiku-5-5",
+ "summary": {
+  "documents": 19,
+  "fact_recall": 0.42,
+  "fact_recall_ci95": [
+   0.316,
+   0.533
+  ],
+  "verifier_pass_rate": 0.78,
+  "fabricated_items": 0,
+  "mean_categories_filled": 3.37,
+  "median_seconds": 13.0,
+  "documents_with_no_items": 0,
+  "mean_tool_calls": 21.2
+ },
+ "rows": [
+  {
+   "document": "경기도 안양시_호계체육관 배드민턴장 및 탁구장 예약시스템 구축 용역.hwp",
+   "facts_found": 0,
+   "facts_total": 5,
+   "accepted": 13,
+   "rejected": 4,
+   "steps": 1,
+   "tool_calls": 20,
+   "seconds": 13.3
+  },
+  {
+   "document": "광주과학기술원_학사시스템 기능개선 사업.hwp",
+   "facts_found": 4,
+   "facts_total": 9,
+   "accepted": 19,
+   "rejected": 1,
+   "steps": 1,
+   "tool_calls": 23,
+   "seconds": 12.8
+  },
+  {
+   "document": "국가과학기술지식정보서비스_통합정보시스템 고도화 용역.hwp",
+   "facts_found": 4,
+   "facts_total": 10,
+   "accepted": 11,
+   "rejected": 5,
+   "steps": 1,
+   "tool_calls": 19,
+   "seconds": 13.2
+  },
+  {
+   "document": "국립중앙의료원_(긴급)「2024년도 차세대 응급의료 상황관리시스템 구축.hwp",
+   "facts_found": 4,
+   "facts_total": 14,
+   "accepted": 16,
+   "rejected": 1,
+   "steps": 1,
+   "tool_calls": 20,
+   "seconds": 12.9
+  },
+  {
+   "document": "국민연금공단_2024년 이러닝시스템 운영 용역.hwp",
+   "facts_found": 5,
+   "facts_total": 8,
+   "accepted": 15,
+   "rejected": 3,
+   "steps": 1,
+   "tool_calls": 21,
+   "seconds": 12.8
+  },
+  {
+   "document": "대한상공회의소_기업 재생에너지 지원센터 홈페이지 개편 및 시스템 고.hwp",
+   "facts_found": 5,
+   "facts_total": 6,
+   "accepted": 18,
+   "rejected": 0,
+   "steps": 1,
+   "tool_calls": 21,
+   "seconds": 12.6
+  },
+  {
+   "document": "대한장애인체육회_2025년 전국장애인체육대회 전산 및 시스템, 홈페이지 .hwp",
+   "facts_found": 3,
+   "facts_total": 6,
+   "accepted": 12,
+   "rejected": 7,
+   "steps": 1,
+   "tool_calls": 22,
+   "seconds": 13.0
+  },
+  {
+   "document": "서울특별시_2024년 지도정보 플랫폼 및 전문활용 연계 시스템 고도화 용.pdf",
+   "facts_found": 3,
+   "facts_total": 6,
+   "accepted": 7,
+   "rejected": 11,
+   "steps": 1,
+   "tool_calls": 21,
+   "seconds": 13.5
+  },
+  {
+   "document": "인천광역시 동구_수도국산달동네박물관 전시해설 시스템 구축(협상에 .hwp",
+   "facts_found": 7,
+   "facts_total": 9,
+   "accepted": 10,
+   "rejected": 9,
+   "steps": 1,
+   "tool_calls": 22,
+   "seconds": 14.2
+  },
+  {
+   "document": "재단법인충북연구원_GIS통계 기반 재난안전데이터 분석ㆍ관리 시스템 구.hwp",
+   "facts_found": 2,
+   "facts_total": 8,
+   "accepted": 14,
+   "rejected": 3,
+   "steps": 1,
+   "tool_calls": 20,
+   "seconds": 13.2
+  },
+  {
+   "document": "케빈랩 주식회사_평택시 강소형 스마트시티 AI 기반의 영상감시 시스템 .hwp",
+   "facts_found": 1,
+   "facts_total": 6,
+   "accepted": 12,
+   "rejected": 6,
+   "steps": 1,
+   "tool_calls": 21,
+   "seconds": 13.1
+  },
+  {
+   "document": "파주도시관광공사_종량제봉투 판매관리 전산시스템 개선사업.hwp",
+   "facts_found": 7,
+   "facts_total": 7,
+   "accepted": 17,
+   "rejected": 5,
+   "steps": 1,
+   "tool_calls": 25,
+   "seconds": 12.4
+  },
+  {
+   "document": "한국농수산식품유통공사_농산물가격안정기금 정부예산회계연계시스템 .hwp",
+   "facts_found": 1,
+   "facts_total": 10,
+   "accepted": 11,
+   "rejected": 7,
+   "steps": 1,
+   "tool_calls": 21,
+   "seconds": 13.1
+  },
+  {
+   "document": "한국농어촌공사_아세안+3 식량안보정보시스템(AFSIS) 3단계 협력(캄보디아.hwp",
+   "facts_found": 4,
+   "facts_total": 7,
+   "accepted": 15,
+   "rejected": 2,
+   "steps": 1,
+   "tool_calls": 20,
+   "seconds": 13.5
+  },
+  {
+   "document": "한국보건산업진흥원_의료기기산업 종합정보시스템(정보관리기관) 기능.hwp",
+   "facts_found": 3,
+   "facts_total": 8,
+   "accepted": 16,
+   "rejected": 6,
+   "steps": 1,
+   "tool_calls": 25,
+   "seconds": 12.3
+  },
+  {
+   "document": "한국사학진흥재단_대학재정정보시스템(기본재산 및 기채 사후관리) 고.hwp",
+   "facts_found": 0,
+   "facts_total": 6,
+   "accepted": 16,
+   "rejected": 1,
+   "steps": 1,
+   "tool_calls": 20,
+   "seconds": 12.5
+  },
+  {
+   "document": "한국생산기술연구원_EIP3.0 고압가스 안전관리 시스템 구축 용역.hwp",
+   "facts_found": 3,
+   "facts_total": 8,
+   "accepted": 15,
+   "rejected": 1,
+   "steps": 1,
+   "tool_calls": 19,
+   "seconds": 11.9
+  },
+  {
+   "document": "한국수출입은행_(긴급) 모잠비크 마푸토 지능형교통시스템(ITS) 구축사업.hwp",
+   "facts_found": 3,
+   "facts_total": 7,
+   "accepted": 14,
+   "rejected": 4,
+   "steps": 1,
+   "tool_calls": 21,
+   "seconds": 13.7
+  },
+  {
+   "document": "한국어촌어항공단_한국어촌어항공단 경영관리시스템(ERP·GW) 기능 고도.hwp",
+   "facts_found": 4,
+   "facts_total": 10,
+   "accepted": 19,
+   "rejected": 0,
+   "steps": 1,
+   "tool_calls": 22,
+   "seconds": 12.6
+  }
+ ]
+}

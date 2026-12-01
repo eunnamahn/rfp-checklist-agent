@@ -52,8 +52,52 @@ def facts_of(item: dict) -> list[str]:
     return [f for f in facts if f and len(normalize(f)) >= 2]
 
 
+# 금액은 표기가 여러 가지라("773,801천원" = "773,801,000원", "금이십사억원정" = "2,400,000,000원") 원 단위 숫자로 바꿔 비교한다.
+UNIT = {"원": 1, "천원": 1_000, "만원": 10_000, "백만원": 1_000_000, "억원": 100_000_000}
+AMOUNT_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(백만원|천원|만원|억원|원)")
+KDIG = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9}
+KSMALL = {"십": 10, "백": 100, "천": 1000}
+KBIG = {"만": 10_000, "억": 100_000_000, "조": 1_000_000_000_000}
+KAMOUNT_RE = re.compile(r"금\s*([일이삼사오육칠팔구십백천만억조\s]+)\s*원")
+
+
+def _korean_number(s: str) -> int:
+    total = section = digit = 0
+    for ch in s.replace(" ", ""):
+        if ch in KDIG:
+            digit = KDIG[ch]
+        elif ch in KSMALL:
+            section += (digit or 1) * KSMALL[ch]
+            digit = 0
+        elif ch in KBIG:
+            total += (section + digit or 1) * KBIG[ch]
+            section = digit = 0
+    return total + section + digit
+
+
+def amounts(text: str) -> set[int]:
+    t = text.replace(" ", "")
+    comp = re.compile(r"(\d[\d,]*)억(\d[\d,]*)만원")  # 12억4,700만원
+    out = {int(a.replace(",", "")) * 100_000_000 + int(b.replace(",", "")) * 10_000 for a, b in comp.findall(t)}
+    t = comp.sub(" ", t)
+    out |= {int(round(float(n.replace(",", "")) * UNIT[u])) for n, u in AMOUNT_RE.findall(t)}
+    out |= {_korean_number(m) for m in KAMOUNT_RE.findall(t)}
+    return {a for a in out if a >= 1000}
+
+
+def fact_found(fact: str, blob_raw: str, blob: str) -> bool:
+    if normalize(fact) in blob:
+        return True
+    fa = amounts(fact)
+    if fa and fa & amounts(blob_raw):
+        rest = normalize(KAMOUNT_RE.sub("", AMOUNT_RE.sub("", fact.replace(" ", ""))).strip("()（） "))
+        return not rest or rest in blob
+    return False
+
+
 def score_document(checklist: dict, golden: list[dict]) -> dict:
-    blob = normalize(" ".join(i["item"] + " " + i["evidence_quote"] for i in checklist["items"]))
+    blob_raw = " ".join(i["item"] + " " + i["evidence_quote"] for i in checklist["items"])
+    blob = normalize(blob_raw)
     found = total = 0
     misses = []
     for g in golden:
@@ -61,7 +105,7 @@ def score_document(checklist: dict, golden: list[dict]) -> dict:
             continue
         for f in facts_of(g):
             total += 1
-            if normalize(f) in blob:
+            if fact_found(f, blob_raw, blob):
                 found += 1
             else:
                 misses.append({"id": g["id"], "fact": f})
