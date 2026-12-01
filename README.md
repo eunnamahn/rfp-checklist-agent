@@ -6,6 +6,8 @@
 
 ![결과 화면: 분류별 항목, 원문 인용, 쪽 번호](docs/demo_checklist.png)
 
+**[데모 보기](https://eunnamahn.github.io/demos/rfp-checklist-agent/)**: 문서 19개의 체크리스트와 평가 요약을 저장된 결과로 보여 줍니다(실시간 호출 없음).
+
 *v3가 경기도 안양시 RFP로 만든 체크리스트(골든셋 사실 5/5). `python -m eval.render_result`로 저장된 결과에서 그렸고, 웹 화면(`/`)에서 RFP를 올려도 같은 화면이 나옵니다.*
 
 | 에이전트 없이 LLM 한 번 | 에이전트 v3 | 차이 (문서 단위 95% 구간) |
