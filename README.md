@@ -58,6 +58,8 @@ RFP 파일 ─▶ 로더(PDF, HWP, HWPX) ─▶ 문서 내 BM25 색인
 
 검색 단계 설정은 [실험계획법으로 골랐습니다](eval/RETRIEVAL_DOE.md).
 
+입찰메이트 때 팀이 돌린 384회 그리드 실험을 실험계획법으로 다시 분석한 결과(전부 돌리지 않고 30–40회로 같은 수준의 설정을 찾을 수 있었는가)는 [analysis/bidmate_doe](analysis/bidmate_doe/README.md)에 있습니다.
+
 ## 실행
 
 ```bash
