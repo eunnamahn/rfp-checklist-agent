@@ -103,3 +103,22 @@ def test_api_with_scripted_llm():
     bad = client.post("/checklist", files={"file": ("x.exe", b"abc", "application/octet-stream")})
     assert bad.status_code == 400
     app.dependency_overrides.clear()
+
+
+def test_html_pages_with_scripted_llm():
+    from api.main import app, get_llm
+
+    app.dependency_overrides[get_llm] = lambda: ScriptedLLM([
+        [("add_item", {"category": "계약과 평가", "item": "협상에 의한 계약",
+                       "evidence_quote": "계약방식: 협상에 의한 계약", "page": 2}),
+         ("add_item", {"category": "기본 정보", "item": "사업 금액 9억 원",
+                       "evidence_quote": "없는 문장 <script>", "page": 1})],
+        [("finish", {})],
+    ])
+    client = TestClient(app)
+    assert "체크리스트 만들기" in client.get("/").text
+    r = client.post("/checklist.html", files={"file": ("rfp.txt", FIX.read_bytes(), "text/plain")})
+    assert r.status_code == 200
+    assert "협상에 의한 계약" in r.text and "2쪽" in r.text
+    assert "검증기가 걸러 낸 항목" in r.text and "<script>" not in r.text
+    app.dependency_overrides.clear()
