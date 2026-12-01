@@ -132,7 +132,7 @@ def main() -> None:
         s.update(document=name, seconds=round(time.time() - t0, 1), steps=cl["steps"], tool_calls=cl["tool_calls"])
         rows.append(s)
         out_file.write_text(
-            json.dumps({"checklist": cl, "score": s}, ensure_ascii=False, indent=2), encoding="utf-8")
+            json.dumps({"checklist": cl, "score": s, "trace": trace}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"{name[:40]}: 사실 {s['facts_found']}/{s['facts_total']}, 항목 {s['accepted']}, 거름 {s['rejected']}")
 
     if not rows:
@@ -150,7 +150,8 @@ def main() -> None:
         "verifier_pass_rate": round(acc / (acc + rej), 3) if acc + rej else None,
         "fabricated_items": sum(len(r["fabricated"]) for r in rows),
         "mean_categories_filled": round(statistics.mean(r["categories_filled"] for r in rows), 2),
-        "mean_seconds": round(statistics.mean(r["seconds"] for r in rows), 1),
+        "median_seconds": round(statistics.median(r["seconds"] for r in rows), 1),
+        "documents_with_no_items": sum(1 for r in rows if r["accepted"] == 0),
         "mean_tool_calls": round(statistics.mean(r["tool_calls"] for r in rows), 1),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

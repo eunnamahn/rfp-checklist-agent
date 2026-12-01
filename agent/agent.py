@@ -17,7 +17,8 @@ SYSTEM_PROMPT = f"""당신은 공공기관 RFP(제안요청서)를 읽고 입찰
 2. evidence_quote에는 원문 문장을 고치지 말고 그대로 옮깁니다. item에 쓴 숫자와 날짜는 인용문에 있어야 합니다.
 3. add_item이 거절되면 이유를 읽고 인용문이나 쪽 번호를 고쳐 다시 시도하거나, 근거가 없으면 그 항목을 포기합니다.
 4. 문서에 없는 내용은 추측해서 넣지 않습니다. 빈 분류가 있어도 괜찮습니다.
-5. 분류마다 확인한 뒤 finish를 부릅니다."""
+5. 근거를 하나 찾으면 바로 add_item으로 추가합니다. 여러 개를 모아 두었다가 마지막에 한꺼번에 넣지 않습니다.
+6. 분류마다 확인한 뒤 finish를 부릅니다. 단계 수가 정해져 있으니 같은 쪽을 반복해서 읽지 않습니다."""
 
 
 def run_agent(doc: Document, llm: LLM, max_steps: int = 20) -> tuple[Checklist, dict]:
@@ -28,12 +29,17 @@ def run_agent(doc: Document, llm: LLM, max_steps: int = 20) -> tuple[Checklist, 
         {"role": "user", "content": f"문서 '{doc.name}'(총 {len(doc.pages)}쪽)의 입찰 준비 체크리스트를 만들어 주세요."},
     ]
     t0 = time.time()
-    for _ in range(max_steps):
+    steps_log: list[dict] = []
+    for step in range(max_steps):
         checklist.steps += 1
-        reply = llm.chat(messages, TOOL_SPECS)
+        left = max_steps - step
+        if left == 3:
+            messages.append({"role": "user", "content": "남은 단계가 3번입니다. 지금까지 읽은 근거로 add_item을 호출하고 finish를 부르세요."})
+        # 글로만 답하면 단계만 쓰고 항목이 안 생긴다(v1에서 19개 중 6개 문서가 0개로 끝남). 매번 도구 하나는 부르게 한다.
+        reply = llm.chat(messages, TOOL_SPECS, force_tool=True)
+        steps_log.append({"step": step + 1, "tools": [c.name for c in reply.tool_calls], "text": (reply.text or "")[:200]})
         if not reply.tool_calls:
-            # 도구를 부르지 않고 말만 하면 한 번 되묻고, 그래도 없으면 끝낸다
-            messages.append({"role": "assistant", "content": reply.text})
+            messages.append({"role": "assistant", "content": reply.text or "(빈 답)"})
             messages.append({"role": "user", "content": "도구로 근거를 찾아 add_item으로 추가하거나 finish를 불러 주세요."})
             continue
         messages.append({
@@ -46,7 +52,7 @@ def run_agent(doc: Document, llm: LLM, max_steps: int = 20) -> tuple[Checklist, 
             messages.append({"role": "tool", "tool_call_id": c.id, "content": result})
         if checklist.finished:
             break
-    trace = {"seconds": round(time.time() - t0, 2), "messages": len(messages)}
+    trace = {"seconds": round(time.time() - t0, 2), "messages": len(messages), "steps": steps_log}
     return checklist, trace
 
 

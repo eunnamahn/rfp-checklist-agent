@@ -22,7 +22,8 @@ class LLMReply:
 class LLM:
     """messages는 공급자 중립 형식: {"role": system|user|assistant|tool, ...}"""
 
-    def chat(self, messages: list[dict], tools: list[dict]) -> LLMReply:
+    def chat(self, messages: list[dict], tools: list[dict], force_tool: bool = False) -> LLMReply:
+        """force_tool=True면 글로만 답하지 못하고 도구 하나는 반드시 부르게 한다."""
         raise NotImplementedError
 
 
@@ -34,7 +35,7 @@ class ScriptedLLM(LLM):
         self.i = 0
         self.seen: list[list[dict]] = []
 
-    def chat(self, messages, tools):
+    def chat(self, messages, tools, force_tool=False):
         self.seen.append(messages)
         if self.i >= len(self.steps):
             return LLMReply(tool_calls=[ToolCall("end", "finish", {})])
@@ -52,7 +53,7 @@ class OpenAIChat(LLM):
         self.client = OpenAI(base_url=os.getenv("OPENAI_BASE_URL") or None)
         self.model = model or os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
-    def chat(self, messages, tools):
+    def chat(self, messages, tools, force_tool=False):
         oa_msgs = []
         for m in messages:
             if m["role"] == "assistant" and m.get("tool_calls"):
@@ -73,6 +74,7 @@ class OpenAIChat(LLM):
             model=self.model,
             messages=oa_msgs,
             tools=[{"type": "function", "function": t} for t in tools],
+            tool_choice="required" if force_tool else "auto",
             temperature=0,
         )
         msg = resp.choices[0].message
@@ -87,7 +89,7 @@ class AnthropicChat(LLM):
         self.client = anthropic.Anthropic()
         self.model = model or os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5")
 
-    def chat(self, messages, tools):
+    def chat(self, messages, tools, force_tool=False):
         system = "\n".join(m["content"] for m in messages if m["role"] == "system")
         out = []
         for m in messages:
@@ -108,6 +110,7 @@ class AnthropicChat(LLM):
                 out.append({"role": m["role"], "content": m["content"]})
         resp = self.client.messages.create(
             model=self.model, system=system, messages=out, max_tokens=2048,
+            tool_choice={"type": "any"} if force_tool else {"type": "auto"},
             tools=[{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]} for t in tools],
         )
         text = "".join(b.text for b in resp.content if b.type == "text")
