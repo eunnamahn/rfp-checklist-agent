@@ -109,7 +109,7 @@ class AnthropicChat(LLM):
             else:
                 out.append({"role": m["role"], "content": m["content"]})
         resp = self.client.messages.create(
-            model=self.model, system=system, messages=out, max_tokens=2048,
+            model=self.model, system=system, messages=out, max_tokens=int(os.getenv("LLM_MAX_TOKENS", "4096")),
             tool_choice={"type": "any"} if force_tool else {"type": "auto"},
             tools=[{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]} for t in tools],
         )

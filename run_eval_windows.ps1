@@ -25,9 +25,12 @@ $key = $null
 $env:ANTHROPIC_MODEL = "claude-haiku-5-5"
 
 try {
-  & .\.venv\Scripts\python.exe -m eval.run_eval --data $data --provider anthropic --limit 19 --out eval\results_v2
+  Write-Host "1/2 비교 기준(에이전트 없이 LLM 한 번)"
+  & .\.venv\Scripts\python.exe -m eval.run_eval --data $data --provider anthropic --limit 19 --agent baseline --out eval\results_baseline
+  Write-Host "2/2 에이전트 v3"
+  & .\.venv\Scripts\python.exe -m eval.run_eval --data $data --provider anthropic --limit 19 --agent v3 --out eval\results_v3
 } finally {
   Remove-Item Env:\ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
 }
 Write-Host ""
-Write-Host "끝났습니다. eval\results_v2 폴더의 summary.json과 문서별 .json 파일을 채팅에 첨부해 주세요(키는 들어 있지 않습니다)."
+Write-Host "끝났습니다. 끝났다고 채팅에 알려 주세요. 결과는 eval\results_baseline, eval\results_v3에 있습니다(키는 들어 있지 않습니다)."

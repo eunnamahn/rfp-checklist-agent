@@ -21,11 +21,26 @@ SYSTEM_PROMPT = f"""당신은 공공기관 RFP(제안요청서)를 읽고 입찰
 6. 분류마다 확인한 뒤 finish를 부릅니다. 단계 수가 정해져 있으니 같은 쪽을 반복해서 읽지 않습니다."""
 
 
-def run_agent(doc: Document, llm: LLM, max_steps: int = 20) -> tuple[Checklist, dict]:
+REQUIRED_V3 = """
+반드시 확인할 항목(문서에 있으면 각각 add_item으로 추가):
+- 기본 정보: 사업명, 발주기관, 담당 부서와 담당자, 사업 금액(부가세 포함 여부까지 원문대로), 사업 기간
+- 계약과 평가: 입찰 방식(일반·제한·지명경쟁 등), 계약 방법(협상에 의한 계약 등), 평가 방식과 배점(기술·가격 비율), 낙찰자·우선협상대상자 결정 방법
+- 참가 자격: 근거 법령과 업체 요건, 중소기업 제한, 공동수급·하도급 허용 여부
+- 일정: 공고, 제안서 제출 마감, 제안 발표
+- 제출 서류: 제안서, 가격 제안서, 증빙 서류
+
+작업 순서
+1. 첫 응답에서 find_patterns(amount), find_patterns(date)와 위 항목별 search_rfp를 한꺼번에 여러 개 부릅니다.
+2. 다음 응답에서 찾은 근거로 add_item을 한꺼번에 여러 개 부릅니다. 항목의 숫자와 금액 표기는 원문 그대로 씁니다.
+3. 위 목록에서 빠진 항목만 다시 찾아 추가하고 finish를 부릅니다."""
+
+
+def run_agent(doc: Document, llm: LLM, max_steps: int = 20, variant: str = "v2") -> tuple[Checklist, dict]:
     checklist = Checklist(document=doc.name)
     tools = ToolBox(doc, checklist)
+    system = SYSTEM_PROMPT + (REQUIRED_V3 if variant == "v3" else "")
     messages: list[dict] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": system},
         {"role": "user", "content": f"문서 '{doc.name}'(총 {len(doc.pages)}쪽)의 입찰 준비 체크리스트를 만들어 주세요."},
     ]
     t0 = time.time()

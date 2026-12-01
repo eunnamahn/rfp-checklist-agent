@@ -24,6 +24,7 @@ import time
 from pathlib import Path
 
 from agent.agent import run_agent
+from agent.baseline import run_baseline
 from agent.index import normalize
 from agent.llm import make_llm
 from agent.loader import load_document
@@ -103,6 +104,7 @@ def main() -> None:
     ap.add_argument("--provider", default=None)
     ap.add_argument("--limit", type=int, default=19)
     ap.add_argument("--max-steps", type=int, default=20)
+    ap.add_argument("--agent", choices=["v2", "v3", "baseline"], default="v2")
     ap.add_argument("--out", default="eval/results")
     args = ap.parse_args()
 
@@ -124,7 +126,10 @@ def main() -> None:
         try:
             doc = load_document(path)
             t0 = time.time()
-            checklist, trace = run_agent(doc, llm, max_steps=args.max_steps)
+            if args.agent == "baseline":
+                checklist, trace = run_baseline(doc, llm)
+            else:
+                checklist, trace = run_agent(doc, llm, max_steps=args.max_steps, variant=args.agent)
         except Exception as e:  # 한 문서 실패로 전체가 멈추지 않게
             print(f"실패: {name[:40]}: {type(e).__name__}: {str(e)[:200]}")
             continue
