@@ -64,7 +64,7 @@ RFP 파일 ─▶ 로더(PDF, HWP, HWPX) ─▶ 문서 내 BM25 색인
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                      # API 없이 도는 테스트 9개
+python -m pytest -q                      # API 없이 도는 테스트 10개
 
 cp .env.example .env                     # API 키 입력
 uvicorn api.main:app --reload            # POST /checklist, /checklist.md
